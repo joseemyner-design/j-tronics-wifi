@@ -30,5 +30,18 @@ def confirmation():
 @app.route("/health")
 def health():
     return "OK"
+
+@app.route("/register-c2b")
+def register_c2b():
+    import base64, requests
+    key = os.environ.get("MPESA_CONSUMER_KEY", "")
+    secret = os.environ.get("MPESA_CONSUMER_SECRET", "")
+    shortcode = os.environ.get("MPESA_SHORTCODE", "7883146")
+    base = os.environ.get("MPESA_CALLBACK_BASE", "https://j-tronics-wifi-2.onrender.com")
+    auth = base64.b64encode(f"{key}:{secret}".encode()).decode()
+    r = requests.get("https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials", headers={"Authorization": f"Basic {auth}"}, timeout=20)
+    token = r.json().get("access_token", "")
+    r2 = requests.post("https://api.safaricom.co.ke/mpesa/c2b/v2/registerurl", headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"}, json={"ShortCode": shortcode, "ResponseType": "Completed", "ConfirmationURL": f"{base}/c2b/confirmation", "ValidationURL": f"{base}/c2b/validation"}, timeout=20)
+    return r2.text
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 10000)))
