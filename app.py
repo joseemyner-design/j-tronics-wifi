@@ -8,7 +8,7 @@ PAY_HTML = "<html><head><meta name='viewport' content='width=device-width,initia
 @app.route("/")
 def home():
     return render_template_string(HTML, pkgs=PACKAGES)
-@app.route("/pay", methods=["POST"])
+@app.route("/pay", methods=["GET", "POST"])
 def pay():
     phone = request.form.get("phone","").strip()
     pkg = request.form.get("pkg","k5")
